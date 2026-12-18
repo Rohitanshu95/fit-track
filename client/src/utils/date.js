@@ -7,3 +7,22 @@ export function formatDateKey(date) {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+export function shiftDateKey(dateKey, deltaDays) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const shifted = new Date(year, month - 1, day + deltaDays);
+  return formatDateKey(shifted);
+}
+
+export function formatReadableDate(dateKey) {
+  const todayKey = formatDateKey(new Date());
+  if (dateKey === todayKey) return 'Today';
+  if (dateKey === shiftDateKey(todayKey, -1)) return 'Yesterday';
+
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+}

@@ -7,5 +7,6 @@ export const env = {
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID || '',
   firebaseStorageBucket: process.env.FIREBASE_STORAGE_BUCKET || '',
-  visionAiApiKey: process.env.VISION_AI_API_KEY || '',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
 };
