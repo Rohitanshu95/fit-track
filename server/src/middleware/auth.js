@@ -1,16 +1,25 @@
-import { auth } from '../config/firebase.js';
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
+import { AppError } from '../middleware/errorHandler.js';
 
-export async function requireAuth(req, res, next) {
-  const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Missing or invalid authorization header' });
+export function requireAuth(req, _res, next) {
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) {
+    return next(new AppError('Authentication required', 401, 'UNAUTHORIZED'));
   }
 
-  const token = header.slice('Bearer '.length);
+  const token = header.slice(7).trim();
   try {
-    req.user = await auth.verifyIdToken(token);
+    const payload = jwt.verify(token, env.jwtSecret);
+    req.userId = payload.sub;
     return next();
   } catch {
-    return res.status(401).json({ message: 'Unauthorized' });
+    return next(new AppError('Invalid or expired token', 401, 'UNAUTHORIZED'));
   }
+}
+
+export function signAuthToken(userId) {
+  return jwt.sign({ sub: String(userId) }, env.jwtSecret, {
+    expiresIn: env.jwtExpiresIn,
+  });
 }

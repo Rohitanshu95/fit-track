@@ -1,28 +1,37 @@
-/**
- * Formats a Date object as YYYY-MM-DD in local time for day-by-day Firestore keys.
- */
-export function formatDateKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+export function getLocalToday() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
-export function shiftDateKey(dateKey, deltaDays) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const shifted = new Date(year, month - 1, day + deltaDays);
-  return formatDateKey(shifted);
+export function shiftDate(dateStr, deltaDays) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + deltaDays);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
 }
 
-export function formatReadableDate(dateKey) {
-  const todayKey = formatDateKey(new Date());
-  if (dateKey === todayKey) return 'Today';
-  if (dateKey === shiftDateKey(todayKey, -1)) return 'Yesterday';
-
-  const [year, month, day] = dateKey.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
+export function formatDisplayDate(dateStr) {
+  const today = getLocalToday();
+  if (dateStr === today) return 'Today';
+  if (dateStr === shiftDate(today, -1)) return 'Yesterday';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-US', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
   });
+}
+
+export function getLastNDaysRange(endDateStr, days = 7) {
+  return {
+    from: shiftDate(endDateStr, -(days - 1)),
+    to: endDateStr,
+  };
 }
